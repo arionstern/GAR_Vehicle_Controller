@@ -102,7 +102,7 @@ documented reason.
 | PB3 | SWO debug trace | p29 |
 | PC13 | User button B1 (can be moved to PA0 by SB21; off by default) | p23, p26 |
 | PF0, PF1 | 24 MHz HSE crystal X3 | p22 |
-| PC14, PC15 | 32.768 kHz LSE crystal X2 (fitted by default; confirm on our board) | p23 |
+| PC14, PC15 | 32.768 kHz LSE crystal X2 (fitted on every Nucleo-64; data brief DB2196 Rev 23 p2) | p23 |
 | PB8 | BOOT0 (shared function); the Nucleo uses the option bit by default — still avoid for anything pulled up at reset | p33; DS12288 p21, p71 |
 | PG10 | NRST | p23 |
 
@@ -134,7 +134,7 @@ Step-by-step checklist with clickable boxes:
 - [x] Morpho header pin numbers from UM2505 (pp. 32–33)
 - [x] 5 V tolerance for `RC_UART_RX`, `LIDAR_UART_RX`, `TELEM_UART_RX` (see above; decision pending on PC5)
 - [x] Nucleo solder bridges: VCP on PA2 / PA3 by default (UM2505 p24–25)
-- [ ] LSE crystal X2 actually fitted on our board (look at the board)
+- [x] LSE crystal X2 fitted (UM2505 p23; data brief DB2196 Rev 23 p2)
 - [ ] RPLiDAR A1 motor-control requirement (PWM vs on/off, logic level)
 
 ## Change log
