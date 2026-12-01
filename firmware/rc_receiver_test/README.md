@@ -8,7 +8,7 @@ prints the channels over USB. **It does not control the servo or the motor.**
 - [x] PC tests pass (made-up frames, every single-bit error, noise, lost signal)
 - [x] Both versions build with the compiler from STM32CubeIDE 2.2.0
 - [x] Self-test run on the Nucleo, 2026-12-01: D8 to D2 at 420000 baud, 415 good frames with no checksum, serial or buffer errors. Switched between `OK` and `SIGNAL LOST` as expected
-- [ ] Live CRSF data from the T8L and ER4
+- [ ] Live CRSF data from the T8L and ER4. First try, 2026-12-01, with the T8L on USB power and no batteries: the T8L kept beeping and restarting, and the ER4 reportedly blinked slowly and then went into Wi-Fi mode. 0 frames, 0 checksum errors and 267 serial errors, all before the first recorded line (probably startup text). Retry with batteries; if it still does not connect, check the pairing ("Overridden" on the Options tab)
 - [ ] `SIGNAL LOST` appears when the remote is turned off
 
 ## Versions
