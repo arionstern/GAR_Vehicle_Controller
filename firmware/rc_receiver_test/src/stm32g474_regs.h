@@ -7,8 +7,8 @@
 
 #define REG(addr) (*(volatile uint32_t *)(addr))
 
-#define RCC_AHB2ENR    REG(0x4002104Cu) /* bit 0: GPIOA */
-#define RCC_APB1ENR1   REG(0x40021058u) /* bit 28: PWR */
+#define RCC_AHB2ENR    REG(0x4002104Cu) /* bits 0, 1, 2: GPIOA, GPIOB, GPIOC */
+#define RCC_APB1ENR1   REG(0x40021058u) /* bit 18: USART3, bit 28: PWR */
 #define RCC_APB1ENR2   REG(0x4002105Cu) /* bit 0: LPUART1 */
 #define RCC_APB2ENR    REG(0x40021060u) /* bit 14: USART1 */
 
@@ -21,11 +21,19 @@
 #define GPIOA_AFRL     REG(0x48000020u)
 #define GPIOA_AFRH     REG(0x48000024u)
 
+#define GPIOB_MODER    REG(0x48000400u)
+#define GPIOB_AFRH     REG(0x48000424u)
+
+#define GPIOC_MODER    REG(0x48000800u)
+#define GPIOC_PUPDR    REG(0x4800080Cu)
+#define GPIOC_IDR      REG(0x48000810u)
+
 typedef struct {
     volatile uint32_t CR1, CR2, CR3, BRR, GTPR, RTOR, RQR, ISR, ICR, RDR, TDR;
 } uart_regs_t;
 
 #define USART1         ((uart_regs_t *)0x40013800u)
+#define USART3         ((uart_regs_t *)0x40004800u)
 #define LPUART1        ((uart_regs_t *)0x40008000u)
 #define USART1_IRQN    37u
 

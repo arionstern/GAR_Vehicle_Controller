@@ -5,16 +5,21 @@ The ESP32 creates a Wi-Fi network and shows the car's data on a web page.
 
 STM32 -> serial -> ESP32 -> Wi-Fi -> phone or laptop
 
-This first version runs on the ESP32 alone, using made-up data labelled
-**DEMO DATA**. It does not read from the STM32 yet.
+It reads messages from the STM32 on **GPIO16** and ignores any that are damaged
+or out of range. See the [STM32 sender demo](../telemetry_sender_demo/README.md)
+for the wiring. Made-up data is labelled **DEMO DATA**.
+
+To run the ESP32 alone with its own made-up data, set `STANDALONE_DEMO` to
+`true` in `telemetry_dashboard.ino`.
 
 ## Status
 
 - [x] PC tests of the state rules, JSON and demo data pass
 - [x] All four page states checked in a browser with a stand-in server
 - [x] Builds for the ESP32 (ESP32 Dev Module, add-on 4.0.0), uses 75% of program space
-- [x] Works on the ESP32 (2026-12-01): the upload was verified, its serial output showed the Wi-Fi and page address, and Arion confirmed that the demo dashboard works. Board: ESP32-D0WD-V3, revision 3.1
-- [ ] Shows data from the STM32
+- [x] Standalone demo works on the ESP32 (2026-12-01): the upload was verified, its serial output showed the Wi-Fi and page address, and Arion confirmed that the demo dashboard works. Board: ESP32-D0WD-V3, revision 3.1
+- [x] Version that reads the STM32 builds, and its decoder passes the PC tests
+- [ ] Shows data from the STM32 over the wire
 
 ## Page states
 
@@ -25,7 +30,7 @@ This first version runs on the ESP32 alone, using made-up data labelled
 | NO DATA | The ESP32 has had no update for 500 ms |
 | DISCONNECTED | The page cannot reach the ESP32 |
 
-Car data appears only when the state is **REMOTE CONNECTED**. The demo repeats every 14 s:
+Car data appears only when the state is **REMOTE CONNECTED**. The standalone demo repeats every 14 s:
 8 s REMOTE CONNECTED, 3 s SIGNAL LOST, then 3 s without updates. NO DATA appears after the
 first 0.5 s without updates.
 
@@ -56,6 +61,7 @@ test the remote's range and signal quality with the dashboard both on and off.
 ## Files
 
 - `telemetry.h`: data, state rules and demo data (no ESP32 code)
+- `telemetry_link.h`: reads and checks STM32 messages (no ESP32 code)
 - `page.h`: the web page
 - `telemetry_dashboard.ino`: Wi-Fi and web server
-- `tests/test_telemetry.cpp`: PC tests
+- `tests/`: PC tests

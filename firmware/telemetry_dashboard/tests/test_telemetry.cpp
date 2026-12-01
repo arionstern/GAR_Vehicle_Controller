@@ -32,12 +32,14 @@ int main() {
   // Car data appears only when the remote is connected.
   t.updatedMs = 1000;
   t.steeringUs = 1777;
-  telemetryJson(json, sizeof json, t, 1001, true);
+  t.demo = true;
+  telemetryJson(json, sizeof json, t, 1001);
   CHECK(strstr(json, "\"state\":\"REMOTE CONNECTED\"") && strstr(json, "1777") && strstr(json, "\"demo\":true"));
-  telemetryJson(json, sizeof json, t, 2000, false);
+  t.demo = false;
+  telemetryJson(json, sizeof json, t, 2000);
   CHECK(strstr(json, "NO DATA") && !strstr(json, "1777") && strstr(json, "\"demo\":false"));
   t.linkOk = false;
-  telemetryJson(json, sizeof json, t, 1001, true);
+  telemetryJson(json, sizeof json, t, 1001);
   CHECK(strstr(json, "SIGNAL LOST") && !strstr(json, "1777"));
 
   // Two full demo cycles: values stay in range, every state appears, JSON fits.
@@ -50,7 +52,7 @@ int main() {
     CHECK(d.throttleUs >= 1350 && d.throttleUs <= 1650);
     CHECK(d.linkQuality >= 90 && d.linkQuality <= 100);
     CHECK(d.rssiDbm >= -65 && d.rssiDbm <= -45);
-    const int n = telemetryJson(json, sizeof json, d, ms, true);
+    const int n = telemetryJson(json, sizeof json, d, ms);
     CHECK(n > 0 && n < static_cast<int>(sizeof json));
   }
   CHECK(seen[0] > 0 && seen[1] > 0 && seen[2] > 0);

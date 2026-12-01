@@ -9,6 +9,7 @@ constexpr uint32_t DATA_TIMEOUT_MS = 500;
 
 struct Telemetry {
   bool received = false;  // at least one update has arrived
+  bool demo = false;      // made-up data, not from the real remote
   uint32_t updatedMs = 0; // when the last update arrived
   bool linkOk = false;    // does the STM32 have a good remote signal?
   int steeringUs = 1500;
@@ -34,9 +35,9 @@ inline const char *stateName(State s) {
 }
 
 // Values are null unless the remote is connected, so the page cannot show old ones.
-inline int telemetryJson(char *out, size_t size, const Telemetry &t, uint32_t nowMs, bool demo) {
+inline int telemetryJson(char *out, size_t size, const Telemetry &t, uint32_t nowMs) {
   const State s = telemetryState(t, nowMs);
-  const char *d = demo ? "true" : "false";
+  const char *d = t.demo ? "true" : "false";
   if (s != State::Ok) {
     return snprintf(out, size,
                     "{\"demo\":%s,\"state\":\"%s\",\"steering\":null,\"throttle\":null,"
@@ -62,6 +63,7 @@ inline void updateDemo(Telemetry &t, uint32_t nowMs) {
   const uint32_t phase = nowMs % 14000;
   if (phase >= 11000) return;
   t.received = true;
+  t.demo = true;
   t.updatedMs = nowMs;
   t.linkOk = phase < 8000;
   t.steeringUs = 1500 + triangle(nowMs, 4000, 400);

@@ -14,6 +14,12 @@ static void Default_Handler(void)
     }
 }
 
+/* Used by programs that do not need this interrupt. */
+__attribute__((weak)) void USART1_IRQHandler(void)
+{
+    Default_Handler();
+}
+
 /* 16 core entries plus 102 device interrupts (0 to 101). */
 __attribute__((section(".isr_vector"), used))
 static void (*const vectors[16 + 102])(void) = {
