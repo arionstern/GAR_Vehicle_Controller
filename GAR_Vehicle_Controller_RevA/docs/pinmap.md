@@ -61,8 +61,9 @@ tolerant, TT = 3.6 V tolerant):
 | PB11 | `TELEM_UART_RX` | TT_a | No (3.6 V max); fine for a 3.3 V ESP32 | DS12288 p63 |
 | PC11 | `LIDAR_UART_RX` | FT_f | Yes | DS12288 p68 |
 
-PC5 is acceptable if the receiver's output is 3.3 V, which is expected but not
-confirmed. Alternative: move the receiver to USART1 on PA9 (TX) / PA10 (RX),
+The ER4's output measured about 3.3 V on 2026-12-01, so PC5 can read it, but
+brief peaks of about 3.55 V (possibly from the test wires) come close to its
+3.6 V limit. Alternative: move the receiver to USART1 on PA9 (TX) / PA10 (RX),
 also AF7, where PA10 is FT_fda and 5 V-tolerant (DS12288 p66). Both are free
 (Arduino D8 / D2). Decision pending.
 
