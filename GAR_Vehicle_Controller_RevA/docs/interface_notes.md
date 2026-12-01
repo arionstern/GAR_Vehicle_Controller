@@ -76,10 +76,10 @@ Only four of the receiver's twelve pins are wired:
 
 | J1 pin | Net | Receiver pin |
 |---|---|---|
-| 1 | Serial data line A | A channel signal pin set to serial (TODO: which) |
+| 1 | Serial data line A, to `RC_UART_RX` | Channel 2 signal (Serial TX) |
 | 2 | `+5V_LOGIC` | Any + pin |
 | 3 | `GND` | Any − pin |
-| 4 | Serial data line B | The paired channel signal pin (TODO: which) |
+| 4 | Serial data line B, from `RC_UART_TX` | Channel 3 signal (Serial RX); optional |
 
 Lines A and B become `RC_UART_RX` / `RC_UART_TX`; which is which depends on the
 receiver's pin mapping (TODO). The J1 pin order above is a proposal.
@@ -166,14 +166,52 @@ the two unconnected sheet pins on 00_TOP, `+3V3` appearing on only one pin, and
 - Footprint/space for optional SBUS inversion or level conditioning
 - Bypass capacitance on the receiver supply at J1
 
+### Bench results (2026-12-01)
+
+Measured on our ER4, powered from the Nucleo's 5V and GND pins.
+
+| Item | Result | How we know |
+|---|---|---|
+| Firmware | ExpressLRS 3.3.1, ISM2G4 (US version), ESP8285 | Receiver web page |
+| Binding | Bound to the T8L; LED went solid, then the link dropped | LED and web page |
+| Serial pins | Output 2 = Serial TX, output 3 = Serial RX | Model tab |
+| Saved settings | CRSF (not inverted), 420000 baud | Screenshots of both tabs |
+| Protocols offered | CRSF, SBUS, inverted versions of both, SUMD, DJI RS Pro | Model tab |
+| Output 2 voltage | High about 3.3 V, low about 0.3 V, brief peaks about 3.55 V; rests high | Analog Discovery 3 scope |
+
+- The scope captured a burst at power-up, probably startup text. **CRSF data
+  has not been seen yet.** The peaks may come from the long test wires.
+- Q1 / R4 are not needed to lower the voltage. Keep them unfitted and R3 fitted.
+- CRSF was chosen mainly for its whole-message checksum, plus link-quality data.
+  Only output 2 (TX) to the STM32 RX is needed to drive; output 3 is optional.
+- Output 3's failsafe is 988 in PWM mode, which many car ESCs treat as brake or
+  reverse. Do not connect the ESC directly to the receiver. STM32 firmware must
+  command neutral throttle itself when valid control frames stop.
+- The Options tab now says "Overridden", but the pairing ID did not change.
+  Reconnection is untested. Power-cycling three times may no longer start
+  binding. Do not use "Reset runtime options" without planning to bind and
+  configure the receiver again.
+- Never commit the pairing ID, `models.json`, or Options-tab screenshots. This
+  repo is public.
+
+**T8L remote:** FCC ID 2BUHG-T8L. It needs two 3.7 V 18650 cells (not included;
+check that they fit before buying). It turned on from USB without them, but the
+link dropped and it beeped again. Unsteady power is suspected, not confirmed, so
+retest with batteries. From the
+[T8L manual](https://hobbymania.com.ua/file/Radiomaster_T8L_V1_4.pdf) (third-party copy):
+- Bind: with the receiver in binding mode, hold M for about 1 second.
+- USB setup mode: with the T8L off, hold M, then also hold the power button.
+
 ### To verify on a real unit
 
 - [x] ER4 connector layout and supply voltage range (manual)
-- [ ] Which channel pins can be set to Serial TX / RX on the ER4
+- [x] Serial pins on the ER4: output 2 = TX, output 3 = RX
 - [ ] That all + pins are common, and all − pins are common (multimeter)
-- [ ] Serial logic level (3.3 V expected, not documented)
+- [x] Serial output level: about 3.3 V high (see bench results)
 - [ ] SBUS polarity as output by the ER4, and whether the inverted variant removes the need for a hardware inverter
-- [ ] CRSF baud rate and serial configuration
+- [x] CRSF and 420000 baud saved on the receiver
+- [ ] Live CRSF frames from the T8L, decoded with valid checksums
+- [ ] T8L link stays up on batteries
 - [x] STM32G474 UART RX/TX inversion and pin-swap support (RXINV / TXINV / SWAP; confirm in RM0440)
 - [ ] 5 V tolerance of the STM32 pins chosen for the receiver UART (datasheet pin table, "FT")
 

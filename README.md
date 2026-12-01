@@ -7,6 +7,7 @@ in the core architecture.
 ## Repository layout
 
 ```
+firmware/                      STM32 test programs (start with rc_receiver_test)
 GAR_Vehicle_Controller_RevA/   KiCad Rev A carrier/interface PCB
   docs/                        architecture, signal list, pin map, power budget, interfaces, bring-up
   libraries/                   project-local symbols, footprints, 3D models
