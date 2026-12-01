@@ -13,7 +13,7 @@ This first version runs on the ESP32 alone, using made-up data labelled
 - [x] PC tests of the state rules, JSON and demo data pass
 - [x] All four page states checked in a browser with a stand-in server
 - [x] Builds for the ESP32 (ESP32 Dev Module, add-on 4.0.0), uses 75% of program space
-- [ ] Works on the ESP32, viewed on a phone
+- [x] Works on the ESP32 (2026-12-01): the upload was verified, its serial output showed the Wi-Fi and page address, and Arion confirmed that the demo dashboard works. Board: ESP32-D0WD-V3, revision 3.1
 - [ ] Shows data from the STM32
 
 ## Page states
