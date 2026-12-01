@@ -19,7 +19,8 @@ To run the ESP32 alone with its own made-up data, set `STANDALONE_DEMO` to
 - [x] Builds for the ESP32 (ESP32 Dev Module, add-on 4.0.0), uses 75% of program space
 - [x] Standalone demo works on the ESP32 (2026-12-01): the upload was verified, its serial output showed the Wi-Fi and page address, and Arion confirmed that the demo dashboard works. Board: ESP32-D0WD-V3, revision 3.1
 - [x] Version that reads the STM32 builds, and its decoder passes the PC tests
-- [ ] Shows data from the STM32 over the wire
+- [x] Shows demo data from the STM32 over the wire (2026-12-01)
+- [ ] Shows real data from the remote
 
 ## Page states
 

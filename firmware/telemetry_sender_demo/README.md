@@ -11,13 +11,13 @@ STM32 -> wire -> ESP32 -> Wi-Fi -> phone
 - [x] PC tests pass: STM32 messages read by the ESP32's decoder, including
       every single-bit error, cut-off messages, out-of-range values and noise
 - [x] STM32 and ESP32 programs build
-- [ ] Tested with both boards connected
+- [x] Tested with both boards connected (2026-12-01): D6 to the ESP32 pin labelled P16 (GPIO16), with shared ground. Arion confirmed moving values on a phone, and that the blue button switches between REMOTE CONNECTED, SIGNAL LOST and NO DATA
 
 ## Wiring
 
 | Nucleo | ESP32 |
 |---|---|
-| D6 (PB10, USART3 TX) | GPIO16 (may be labelled 16, D16, G16, IO16 or RX2) |
+| D6 (PB10, USART3 TX) | GPIO16 (**P16** on our board; others may say 16, D16, G16, IO16 or RX2) |
 | GND | GND |
 
 - Unplug **both** boards before changing wires.
