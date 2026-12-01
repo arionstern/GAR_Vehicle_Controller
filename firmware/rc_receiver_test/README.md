@@ -7,7 +7,7 @@ prints the channels over USB. **It does not control the servo or the motor.**
 
 - [x] PC tests pass (made-up frames, every single-bit error, noise, lost signal)
 - [x] Both versions build with the compiler from STM32CubeIDE 2.2.0
-- [ ] Self-test run on the Nucleo
+- [x] Self-test run on the Nucleo, 2026-12-01: D8 to D2 at 420000 baud, 415 good frames with no checksum, serial or buffer errors. Switched between `OK` and `SIGNAL LOST` as expected
 - [ ] Live CRSF data from the T8L and ER4
 - [ ] `SIGNAL LOST` appears when the remote is turned off
 
