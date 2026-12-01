@@ -12,7 +12,7 @@ This first version runs on the ESP32 alone, using made-up data labelled
 
 - [x] PC tests of the state rules, JSON and demo data pass
 - [x] All four page states checked in a browser with a stand-in server
-- [ ] Builds for the ESP32
+- [x] Builds for the ESP32 (ESP32 Dev Module, add-on 4.0.0), uses 75% of program space
 - [ ] Works on the ESP32, viewed on a phone
 - [ ] Shows data from the STM32
 
@@ -28,6 +28,11 @@ This first version runs on the ESP32 alone, using made-up data labelled
 Car data appears only when the state is **REMOTE CONNECTED**. The demo repeats every 14 s:
 8 s REMOTE CONNECTED, 3 s SIGNAL LOST, then 3 s without updates. NO DATA appears after the
 first 0.5 s without updates.
+
+When the remote is not connected, the main values show `--` and the slider dots
+are hidden. Smaller gray text shows the last good readings and their age. These
+are saved only by the open page, so reloading it clears them. They are for
+display only and are never used for control.
 
 ## Set up
 
