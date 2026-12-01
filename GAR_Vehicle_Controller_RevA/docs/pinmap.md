@@ -16,15 +16,15 @@ then verified against DS12288 Rev 6 (STM32G474 datasheet) and UM2505 Rev 7
 (Nucleo-64 user manual). Page references for each check are in
 [issue #2](https://github.com/arionstern/GAR_Vehicle_Controller/issues/2).
 
-**Open decision:** PC5 (`RC_UART_RX`) is not 5 V-tolerant (I/O type TT_a,
-DS12288 p61). See "5 V tolerance" below.
+**Receiver pins:** moved from PC4 / PC5 to PA9 / PA10 on 2026-12-01. See
+"5 V tolerance" and "USB-C pull-downs" below.
 
 ## Assignments
 
 | Net (`signals.md`) | Dir | MCU pin | Peripheral / AF | Nucleo header pin | Notes |
 |---|---|---|---|---|---|
-| `RC_UART_TX` | out | PC4 | USART1_TX, AF7 | Arduino D1 | USART1 supports RXINV / TXINV / SWAP |
-| `RC_UART_RX` | in | PC5 | USART1_RX, AF7 | Arduino D0 | |
+| `RC_UART_TX` | out | PA9 | USART1_TX, AF7 | Arduino D8 (CN5-1), Morpho CN10-21 | USART1 supports RXINV / TXINV / SWAP |
+| `RC_UART_RX` | in | PA10 | USART1_RX, AF7 | Arduino D2 (CN9-3), Morpho CN10-33 | 5 V-tolerant |
 | `TELEM_UART_TX` | out | PB10 | USART3_TX, AF7 | Arduino D6 | To ESP32 RX |
 | `TELEM_UART_RX` | in | PB11 | USART3_RX, AF7 | Morpho CN10-18 | From ESP32 TX |
 | `LIDAR_UART_TX` | out | PC10 | UART4_TX, AF5 | Morpho CN7-1 | |
@@ -33,7 +33,7 @@ DS12288 p61). See "5 V tolerance" below.
 | `EXP_UART_RX` | in | PD2 | UART5_RX, AF5 | Morpho CN7-4 | |
 | `ESC_PWM` | out | PC6 | TIM3_CH1, AF2 | Morpho CN10-4 | Shares TIM3 with the servo (both 50 Hz) |
 | `SERVO_PWM` | out | PC7 | TIM3_CH2, AF2 | Arduino D9 | |
-| `LIDAR_MOTOR_CTRL` | out | PB6 | TIM4_CH1, AF2 | Arduino D10 | PWM-capable; usable as plain GPIO if the A1 only needs on/off |
+| `LIDAR_MOTOR_CTRL` | out | PB6 | TIM4_CH1, AF2 | Arduino D10 | PWM-capable; usable as plain GPIO if the A1 only needs on/off. See "USB-C pull-downs" |
 | `EXP_I2C_SCL` | bidir | PC8 | I2C3_SCL, AF8 | Morpho CN10-2 | Needs pull-ups |
 | `EXP_I2C_SDA` | bidir | PC9 | I2C3_SDA, AF8 | Morpho CN10-1 | |
 | `EXP_SPI_SCK` | out | PB13 | SPI2_SCK, AF5 | Morpho CN10-30 | |
@@ -47,8 +47,8 @@ DS12288 p61). See "5 V tolerance" below.
 | Spare GPIO | — | PB0, PB1 | GPIO (also ADC1_IN15 / ADC1_IN12) | PB0: Morpho CN7-34 (also Arduino A3); PB1: Morpho CN10-24 | |
 
 Header positions are from UM2505 Table 15 (Arduino, pp. 30–31) and Table 16
-(morpho, pp. 32–33). "CN10-18" means connector CN10, pin 18. By default PC4 /
-PC5 are routed to Arduino D1 / D0 (UM2505 p25).
+(morpho, pp. 32–33). "CN10-18" means connector CN10, pin 18. PC4 / PC5
+(Arduino D1 / D0) are now free.
 
 ## 5 V tolerance
 
@@ -57,15 +57,22 @@ tolerant, TT = 3.6 V tolerant):
 
 | Receive pin | Net | I/O type | 5 V-tolerant? | Source |
 |---|---|---|---|---|
-| PC5 | `RC_UART_RX` | TT_a | **No** (3.6 V max) | DS12288 p61 |
+| PA10 | `RC_UART_RX` | FT_fda | Yes | DS12288 p66 |
 | PB11 | `TELEM_UART_RX` | TT_a | No (3.6 V max); fine for a 3.3 V ESP32 | DS12288 p63 |
 | PC11 | `LIDAR_UART_RX` | FT_f | Yes | DS12288 p68 |
 
-The ER4's output measured about 3.3 V on 2026-12-01, so PC5 can read it, but
-brief peaks of about 3.55 V (possibly from the test wires) come close to its
-3.6 V limit. Alternative: move the receiver to USART1 on PA9 (TX) / PA10 (RX),
-also AF7, where PA10 is FT_fda and 5 V-tolerant (DS12288 p66). Both are free
-(Arduino D8 / D2). Decision pending.
+The ER4's output measured about 3.3 V on 2026-12-01, with brief peaks of about
+3.55 V (possibly from the test wires). That is close to PC5's 3.6 V limit (TT_a,
+DS12288 p61), so the receiver moved to PA9 / PA10. Same port (USART1), same AF7
+(DS12288 p73).
+
+## USB-C pull-downs
+
+After reset, a high level on PA9 can turn on a 5.1 kOhm pull-down on PB6
+(`LIDAR_MOTOR_CTRL`), and a high level on PA10 can do the same on PB4 (unused)
+(DS12288 p72, note 6). Serial lines rest high, so firmware must set
+`UCPD1_DBDIS` in `PWR_CR3` at start-up. Until then PB6 may be pulled low. When
+choosing the LiDAR motor circuit, check that low is its safe state.
 
 ## Why these choices
 
@@ -112,7 +119,7 @@ documented reason.
 | Resource | Used by |
 |---|---|
 | LPUART1 | ST-LINK debug console (PA2 / PA3) |
-| USART1 | RC receiver (PC4 / PC5) |
+| USART1 | RC receiver (PA9 / PA10) |
 | USART3 | ESP32 telemetry (PB10 / PB11) |
 | UART4 | LiDAR (PC10 / PC11) |
 | UART5 | Spare UART (PC12 / PD2) |
@@ -133,7 +140,7 @@ Step-by-step checklist with clickable boxes:
 
 - [x] Every AF number above against the DS12288 alternate-function table (pp. 73–76, all match)
 - [x] Morpho header pin numbers from UM2505 (pp. 32–33)
-- [x] 5 V tolerance for `RC_UART_RX`, `LIDAR_UART_RX`, `TELEM_UART_RX` (see above; decision pending on PC5)
+- [x] 5 V tolerance for `RC_UART_RX`, `LIDAR_UART_RX`, `TELEM_UART_RX` (see above; receiver moved to PA9 / PA10)
 - [x] Nucleo solder bridges: VCP on PA2 / PA3 by default (UM2505 p24–25)
 - [x] LSE crystal X2 fitted (UM2505 p23; data brief DB2196 Rev 23 p2)
 - [ ] RPLiDAR A1 motor-control requirement (PWM vs on/off, logic level)
@@ -146,3 +153,4 @@ Step-by-step checklist with clickable boxes:
 | 2026-10-08 | Linked rows to `signals.md`; added reservations for other teams | — |
 | 2026-11-04 | First proposed assignment of every signal | — |
 | 2026-11-04 | Verified against DS12288 Rev 6 and UM2505 Rev 7; header numbers and 5 V tolerance added | — |
+| 2026-12-01 | Receiver moved from PC4 / PC5 to PA9 / PA10; USB-C pull-down note added | — |
